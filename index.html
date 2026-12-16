@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B162A">
+<title>Coaster tap reveal</title>
+<meta name="claude:search" content="A phone page that plays when an NFC coaster is tapped. A glowing wave ripples down from the top of the screen, the page wobbles like liquid, and a full-screen photo opens out from the top with a soft white edge, and a name is written in letter by letter at the bottom. Navy and orange theme with placeholder photos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="photo" id="photoWrap"><img id="photo" alt=""></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="fx" aria-hidden="true">
+    <div class="bloom"></div>
+    <div class="wave w1"></div><div class="wave w2"></div><div class="wave w3"></div>
+  </div>
+  <main class="content" id="content">
+    <h1 class="title" id="title"></h1>
+    <p class="subtitle" id="subtitle"></p>
+  </main>
+  <p class="hint">Tap anywhere to replay</p>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
