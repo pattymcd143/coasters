@@ -1,6 +1,7 @@
 :root{--bg:11 22 42;--bg2:22 40 74;--glow:232 103 30;--shine:255 226 196;--tint:120 170 255;--vigc:255 255 255;--vig:.55;--ink:11 22 42;--accent:200 56 3;--size:min(70vw,52vh,380px);--spring:cubic-bezier(.34,1.56,.64,1)}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
+html{background:rgb(var(--bg));transition:background-color .8s ease}
 body{background:radial-gradient(ellipse at 50% 0%,rgb(var(--bg2)) 0%,rgb(var(--bg)) 65%);color:rgb(var(--ink));font-family:Inter,system-ui,sans-serif;
   overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
 
@@ -106,3 +107,7 @@ body.done .hint{opacity:1}
 .ed .fonts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
 .ed .fonts button{border-radius:10px;font-size:1.15rem;min-height:48px;padding:0 .5rem}
 .ed .fonts button[aria-pressed=true]{background:#E8671E;border-color:#E8671E}
+/* Thin strips touching the top and bottom edges. Safari on iPhone tints its glass bars from fixed elements here. */
+.edge{position:fixed;left:0;right:0;height:2px;z-index:4;pointer-events:none;background:var(--edge-top,rgb(var(--bg)));transition:background-color .8s ease}
+.edge.b{top:auto;bottom:0;background:var(--edge-bottom,rgb(var(--bg)))}
+.edge.t{top:0}

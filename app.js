@@ -24,6 +24,34 @@
     const f = (n) => 255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)));
     return hex(f(0), f(8), f(4));
   }
+  // Colors at the very top and bottom of the photo as it is shown, blended with the soft edge.
+  // Used to tint the browser bars (Chrome on Android via theme-color, Safari on iPhone via the edge strips).
+  function edgeColors(img, focus, t, colors) {
+    try {
+      const W = 36, H = Math.max(36, Math.round(36 * innerHeight / innerWidth));
+      const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+      const cx = cv.getContext("2d", { willReadFrequently: true });
+      const sc = Math.max(W / img.naturalWidth, H / img.naturalHeight), dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
+      const [fx, fy] = (focus || "50% 50%").split(" ").map((v) => parseFloat(v) / 100);
+      cx.drawImage(img, (W - dw) * fx, (H - dh) * fy, dw, dh);
+      const avg = (y0) => { const d = cx.getImageData(0, y0, W, 2).data; let r = 0, g = 0, b = 0;
+        for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } const n = d.length / 4; return [r / n, g / n, b / n]; };
+      const v = parseInt(colors.vignette.slice(1), 16), vc = [v >> 16 & 255, v >> 8 & 255, v & 255];
+      const on = t.effects.vignette !== false, k = (t.vignetteStrength ?? 55) / 100;
+      const mix = (c, a) => hex(...c.map((x, i) => x + (vc[i] - x) * (on ? Math.min(1, a) : 0)));
+      return { top: mix(avg(0), k * 0.6), bottom: mix(avg(H - 2), k * 1.4) };
+    } catch (e) { return null; }
+  }
+  function tintBars() {
+    const img = $("photo"), t = window.THEME;
+    if (!t || !img.naturalWidth || !document.body.classList.contains("revealed")) return;
+    const e = edgeColors(img, img.style.objectPosition, t, effective(t)); if (!e) return;
+    const root = document.documentElement;
+    root.style.setProperty("--edge-top", e.top); root.style.setProperty("--edge-bottom", e.bottom);
+    root.style.backgroundColor = e.bottom;
+    document.querySelector('meta[name="theme-color"]').content = e.top;
+  }
+
   function samplePalette(img) {
     try {
       const cv = document.createElement("canvas"); cv.width = cv.height = 48;
@@ -82,6 +110,7 @@
     root.style.setProperty("--vig", (t.vignetteStrength ?? 55) / 100);
     for (const [k, on] of Object.entries(t.effects)) root.classList.toggle("off-" + k, !on);
     document.querySelector('meta[name="theme-color"]').content = colors.background;
+    tintBars();
   }
   window.CoasterApp = { applyTheme, effective, FONTS, loadFont, play: () => play(), onDone: null, onPalette: null, photoColors: null };
   if (window.THEME) applyTheme(window.THEME);
@@ -94,11 +123,14 @@
   function play() {
     timers.forEach(clearTimeout); timers = [];
     document.body.className = "";
+    document.documentElement.style.removeProperty("--edge-top"); document.documentElement.style.removeProperty("--edge-bottom");
+    document.documentElement.style.backgroundColor = "";
+    document.querySelector('meta[name="theme-color"]').content = effective(window.THEME || { colors: {} }).background || "#0B162A";
     void document.body.offsetWidth; // restart CSS animations
     document.body.classList.add("play");
     const at = (ms, fn) => timers.push(setTimeout(fn, reduce ? 0 : ms));
     at(120, () => (window.THEME?.effects.vibrate !== false) && navigator.vibrate && navigator.vibrate([12, 60, 18]));
-    at(900, () => document.body.classList.add("revealed"));
+    at(900, () => { document.body.classList.add("revealed"); tintBars(); });
     at(1500, () => document.body.classList.add("titled"));
     at(3000, () => { document.body.classList.add("done"); window.CoasterApp.onDone && window.CoasterApp.onDone(); });
   }
@@ -132,6 +164,7 @@
     document.body.appendChild(ed);
   }
   addEventListener("hashchange", load);
+  addEventListener("resize", tintBars);
   document.body.addEventListener("click", () => document.body.classList.contains("done") && play());
   load();
 })();
