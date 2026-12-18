@@ -6,9 +6,9 @@
 
 window.COASTERS = {
   1: { title: "Harry", subtitle: "", photos: ["photos/coaster1-1.jpg"], focus: "50% 30%" },
-  2: { title: "Name & Name", subtitle: "", photos: ["photos/placeholder-2.svg"] },
-  3: { title: "Name & Name", subtitle: "", photos: ["photos/placeholder-3.svg"] },
-  4: { title: "Name & Name", subtitle: "", photos: ["photos/placeholder-4.svg"] },
+  2: { title: "Chase", subtitle: "", photos: ["photos/coaster2-1.jpg"], focus: "40% 25%" },
+  3: { title: "Eileen", subtitle: "", photos: ["photos/coaster3-1.jpg"], focus: "55% 25%" },
+  4: { title: "Charlie", subtitle: "", photos: ["photos/coaster4-1.jpg"], focus: "50% 35%" },
 };
 
 
