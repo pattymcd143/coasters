@@ -135,21 +135,48 @@
     at(3000, () => { document.body.classList.add("done"); window.CoasterApp.onDone && window.CoasterApp.onDone(); });
   }
 
+  let loadId = 0;
   function load() {
     const c = window.COASTERS[pickKey()];
     $("subtitle").textContent = c.subtitle || "";
     $("title").innerHTML = [...c.title].map((ch, i) =>
       `<span style="--i:${i}">${ch === " " ? "&nbsp;" : esc(ch)}</span>`).join("");
-    const img = $("photo");
-    img.onload = () => {
-      window.CoasterApp.photoColors = samplePalette(img);
+    const url = c.photos[Math.floor(Math.random() * c.photos.length)], focus = c.focus || "50% 50%";
+    const img = $("photo"), token = ++loadId;
+    document.body.className = "waiting";
+    // Fully download and decode the photo (and the name font) before anything is shown,
+    // so the reveal never shows a half-loaded image.
+    const pre = new Image();
+    pre.src = url;
+    const ready = (pre.decode ? pre.decode() : new Promise((r, j) => { pre.onload = r; pre.onerror = j; }));
+    const fontReady = Promise.race([
+      document.fonts ? document.fonts.load(`600 1em ${getComputedStyle(document.documentElement).getPropertyValue("--font") || "serif"}`, c.title) : null,
+      new Promise((r) => setTimeout(r, 2500)),
+    ]).catch(() => {});
+    Promise.all([ready, fontReady]).then(async () => {
+      if (token !== loadId) return;
+      $("soft").style.backgroundImage = `url(${tinyBlur(pre)})`;
+      $("soft").style.backgroundPosition = focus;
+      img.style.objectPosition = focus;
+      img.src = url;
+      try { await img.decode(); } catch (e) {}
+      if (token !== loadId) return;
+      window.CoasterApp.photoColors = samplePalette(pre);
       if (window.THEME) applyTheme(window.THEME);
       window.CoasterApp.onPalette && window.CoasterApp.onPalette();
-      requestAnimationFrame(play);
-    };
-    img.onerror = () => requestAnimationFrame(play);
-    img.style.objectPosition = c.focus || "50% 50%";
-    img.src = c.photos[Math.floor(Math.random() * c.photos.length)];
+      requestAnimationFrame(() => requestAnimationFrame(play));
+    }).catch(() => { if (token === loadId) requestAnimationFrame(play); });
+  }
+
+  // A tiny, soft copy of the photo shown while the sharp one fades in. Cheap for phones to draw.
+  function tinyBlur(im) {
+    try {
+      const w = 40, h = Math.round(40 * im.naturalHeight / im.naturalWidth);
+      const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+      const cx = cv.getContext("2d"); cx.filter = "blur(1.5px) saturate(1.3) brightness(1.1)";
+      cx.drawImage(im, -2, -2, w + 4, h + 4);
+      return cv.toDataURL("image/jpeg", 0.7);
+    } catch (e) { return ""; }
   }
 
   // Optional test buttons (turn on with PREVIEW_NAV = true in config.js)
